@@ -20,11 +20,13 @@ end
 class OptimizationCache
   attr_accessor :total_evaluations, :timestamp,
                 :dimension, :names, :mins, :maxs,
-                :comsol_file, :methodcall, :cache, :best_fitness_history
+                :comsol_file, :methodcall, :cache, :best_fitness_history,
+                :precision
 
   def initialize
     @cache = {}
     @best_fitness_history = []
+    @precision = 6
   end
 
   def self.from_json(json_data)
@@ -36,6 +38,7 @@ class OptimizationCache
     cache.names = json_data['names']
     cache.mins = json_data['mins']
     cache.maxs = json_data['maxs']
+    cache.precision = json_data['precision'] || 6
 
     cache.comsol_file = json_data['comsol_file']
     cache.methodcall = json_data['methodcall']
@@ -57,9 +60,10 @@ class OptimizationCache
       names: @names,
       mins: @mins,
       maxs: @maxs,
-      best: @best,
+      precision: @precision,
       comsol_file: @comsol_file,
       methodcall: @methodcall,
+      best_fitness_history: @best_fitness_history,
       cache: @cache.transform_values(&:to_h)
     }
   end
@@ -138,6 +142,7 @@ class OptimizationCacheManager
     merged.names = first_cache.names
     merged.mins = first_cache.mins
     merged.maxs = first_cache.maxs
+    merged.precision = first_cache.precision
     merged.comsol_file = first_cache.comsol_file
     merged.methodcall = first_cache.methodcall
     merged.timestamp = Time.now.strftime("%Y-%m-%d %H:%M:%S")

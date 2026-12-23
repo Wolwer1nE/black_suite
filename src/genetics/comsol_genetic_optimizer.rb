@@ -49,6 +49,7 @@ class ComsolGeneticOptimizer
     @mins = @config.parameter_mins
     @maxs = @config.parameter_maxs
     @work_dir = @config.work_dir
+    @precision = @config.parameter_precision
     @total_evaluations = 0
   end
 
@@ -97,7 +98,7 @@ class ComsolGeneticOptimizer
   end
 
   def cached?(individual)
-    cache_key = individual.values.map { |v| v.round(8) }.join('_')
+    cache_key = individual.values.map { |v| v.round(@precision) }.join('_')
     if @cache.key?(cache_key)
       individual.fitness = @cache[cache_key][:fitness]
       true
@@ -112,7 +113,7 @@ class ComsolGeneticOptimizer
     File.open(param_file, 'w') do |file|
       file.puts @names.join(' ')
       individuals.each do |individual|
-        file.puts individual.values.map { |v| format('%.8f', v) }.join(' ')
+        file.puts individual.values.map { |v| format("%.#{@precision}f", v) }.join(' ')
       end
     end
 
@@ -230,7 +231,7 @@ class ComsolGeneticOptimizer
     end
 
     @diversity = distances.empty? ? 0 : distances.sum / distances.size
-    @logger.log("Разнообразие популяции: #{@diversity.round(6)}")
+    @logger.log("Разнообразие популяции: #{@diversity.round(@precision)}")
   end
 
   def euclidean_distance(values1, values2)
@@ -356,10 +357,10 @@ class ComsolGeneticOptimizer
 
   def format_individual(individual)
     params = individual.values.map.with_index do |val, i|
-      "#{@names[i]}=#{val.round(6)}"
+      "#{@names[i]}=#{val.round(@precision)}"
     end.join(', ')
 
-    "#{params}, fitness=#{individual.fitness.round(4)}"
+    "#{params}, fitness=#{individual.fitness.round(@precision)}"
   end
   def process_stagnant?
     return false if @best_fitness_history.size < @strategy.max_stagnant_epochs
@@ -403,6 +404,7 @@ class ComsolGeneticOptimizer
     cache_data['names'] == @names &&
     cache_data['mins'] == @mins &&
     cache_data['maxs'] == @maxs &&
+    cache_data['precision'] == @precision &&
     cache_data['comsol_file'] == @config.comsol_file &&
     cache_data['methodcall'] == @config.method_call
   end
@@ -423,6 +425,7 @@ class ComsolGeneticOptimizer
       names: @names,
       mins: @mins,
       maxs: @maxs,
+      precision: @precision,
       comsol_file: @config.comsol_file,
       methodcall: @config.method_call,
       best_fitness_history: @best_fitness_history,
