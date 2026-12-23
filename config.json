@@ -13,6 +13,7 @@
     "mins": [0.004, 0.018, 0.005],
     "maxs": [0.012, 0.026, 0.025],
     "names": ["c1", "c2", "c3"]
+    "precision":  10
   },
   "comsol": {
     "file": "3problemOpt.mph",

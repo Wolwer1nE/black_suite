@@ -49,6 +49,10 @@ class OptimizationConfig
   def parameter_maxs
     @parameters['maxs']
   end
+  
+  def parameter_precision
+    @parameters['precision'] || 6
+  end
 
   def dimension
     @parameters['names'].length

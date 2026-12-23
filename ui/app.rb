@@ -25,6 +25,7 @@ get '/caches' do
       total_evaluations: cache.total_evaluations,
       dimension: cache.dimension,
       names: cache.names,
+      precision: cache.precision,
       comsol_file: cache.comsol_file,
       best_point: cache.entries.min_by(&:fitness).values,
       best_fitness: fitnesses.min,
@@ -71,6 +72,7 @@ get '/cache/:cache_id' do
     parameter_names: cache.names,
     mins: cache.mins,
     maxs: cache.maxs,
+    precision: cache.precision,
     comsol_file: cache.comsol_file,
     methodcall: cache.methodcall,
     statistics: {

@@ -36,7 +36,7 @@ function displayCacheList(caches) {
                 <small class="text-muted">
                     ${cache.total_evaluations} оценок | 
                     Размерность: ${cache.dimension} | 
-                    Лучший: ${cache.best_fitness ? cache.best_fitness.toFixed(2) : 'N/A'}
+                    Лучший: ${cache.best_fitness ? cache.best_fitness.toFixed(cache.precision) : 'N/A'}
                 </small>
             </p>
             <small class="text-muted">Файл: ${cache.comsol_file || 'N/A'}</small>
@@ -76,11 +76,11 @@ function selectCache(cacheId) {
                 '<div class="alert alert-danger">Ошибка загрузки данных кэша: ' + err.message + '</div>';
         });
 }
-function bestPointString(names, values) {
+function bestPointString(names, values, precision) {
     let result = "";
-    names.forEach((name, index) => (
-        result += `${name}: ${values[index].toFixed(4)}, `
-    ))
+    names.forEach((name, index) => {
+        result += `${name}: ${values[index].toFixed(precision)}, `;
+    });
     return result;
 }
 // Отображение деталей кэша
@@ -124,11 +124,11 @@ function displayCacheDetails(cache) {
                     <div class="col-md-6">
                         <h6>Статистика</h6>
                         <ul class="list-unstyled">
-                            <li><strong>Лучшая точка:</strong> ${bestPointString(cache.parameter_names, cache.statistics.best_point)}</li>
-                            <li><strong>Лучший результат:</strong> ${cache.statistics.best_fitness.toFixed(4)}</li>
-                            <li><strong>Худший результат:</strong> ${cache.statistics.worst_fitness.toFixed(4)}</li>
-                            <li><strong>Средний результат:</strong> ${cache.statistics.average_fitness.toFixed(4)}</li>
-                            <li><strong>Медиана:</strong> ${cache.statistics.median_fitness.toFixed(4)}</li>
+                            <li><strong>Лучшая точка:</strong> ${bestPointString(cache.parameter_names, cache.statistics.best_point, cache.precision)}</li>
+                            <li><strong>Лучший результат:</strong> ${cache.statistics.best_fitness.toFixed(cache.precision)}</li>
+                            <li><strong>Худший результат:</strong> ${cache.statistics.worst_fitness.toFixed(cache.precision)}</li>
+                            <li><strong>Средний результат:</strong> ${cache.statistics.average_fitness.toFixed(cache.precision)}</li>
+                            <li><strong>Медиана:</strong> ${cache.statistics.median_fitness.toFixed(cache.precision)}</li>
                         </ul>
                     </div>
                 </div>
@@ -211,9 +211,9 @@ function drawOptimizationPlot(cache) {
                 }
             },
             text: z.map((fitness, index) =>
-                `${cache.parameter_names[0]}: ${x[index].toFixed(4)}<br>` +
-                `${cache.parameter_names[1]}: ${y[index].toFixed(4)}<br>` +
-                `Целевая функция: ${fitness.toFixed(4)}`
+                `${cache.parameter_names[0]}: ${x[index].toFixed(cache.precision)}<br>` +
+                `${cache.parameter_names[1]}: ${y[index].toFixed(cache.precision)}<br>` +
+                `Целевая функция: ${fitness.toFixed(cache.precision)}`
             ),
             hovertemplate: '%{text}<extra></extra>'
         };
@@ -260,8 +260,8 @@ function drawOptimizationPlot(cache) {
             type: 'scatter',
             marker: { size: 6 },
             text: y.map((fitness, index) =>
-                `${cache.parameter_names[0]}: ${x[index].toFixed(4)}<br>` +
-                `Целевая функция: ${fitness.toFixed(4)}`
+                `${cache.parameter_names[0]}: ${x[index].toFixed(cache.precision)}<br>` +
+                `Целевая функция: ${fitness.toFixed(cache.precision)}`
             ),
             hovertemplate: '%{text}<extra></extra>'
         };
@@ -316,9 +316,9 @@ function drawOptimizationPlot(cache) {
                 }
             },
             text: z.map((fitness, i) =>
-                `${cache.parameter_names[idxX]}: ${x[i].toFixed(4)}<br>` +
-                `${cache.parameter_names[idxY]}: ${y[i].toFixed(4)}<br>` +
-                `Fitness: ${fitness.toFixed(4)}`
+                `${cache.parameter_names[idxX]}: ${x[i].toFixed(cache.precision)}<br>` +
+                `${cache.parameter_names[idxY]}: ${y[i].toFixed(cache.precision)}<br>` +
+                `Fitness: ${fitness.toFixed(cache.precision)}`
             ),
             hovertemplate: '%{text}<extra></extra>'
         };
@@ -372,7 +372,7 @@ function drawFitnessHistoryPlot(cache) {
         type: 'scatter',
         line: { width: 2, color: 'green' },
         marker: { size: 4, color: 'green' },
-        text: cache.best_fitness_history.map((f, i) => `Эпоха: ${iterations[i]}<br>Лучшее значение: ${f.toFixed(4)}`),
+        text: cache.best_fitness_history.map((f, i) => `Эпоха: ${iterations[i]}<br>Лучшее значение: ${f.toFixed(cache.precision)}`),
         hovertemplate: '%{text}<extra></extra>'
     };
 
